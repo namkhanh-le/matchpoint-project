@@ -1,9 +1,7 @@
-
-import { notFound } from "next/navigation";
 import Link from "next/link";
-import { teams, matches } from "@/lib/data";
+import { matches, teams } from "@/lib/data";
 
-type Props = {
+type TeamPageProps = {
   params: Promise<{ slug: string }>;
 };
 
@@ -13,49 +11,76 @@ export function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: TeamPageProps) {
   const { slug } = await params;
-  const team = teams.find((team) => team.slug === slug);
+  const team = teams.find((item) => item.slug === slug);
 
   return {
-    title: team
-      ? `${team.name} | MatchPoint`
-      : "Team not found | MatchPoint",
+    title: team ? `${team.name} | MatchPoint` : "Team not found | MatchPoint",
   };
 }
 
-export default async function TeamPage({ params }: Props) {
+export default async function TeamPage({ params }: TeamPageProps) {
   const { slug } = await params;
-  const team = teams.find((team) => team.slug === slug);
+  const team = teams.find((item) => item.slug === slug);
 
-  if (!team) notFound();
+  if (!team) {
+    return (
+      <main>
+        <h1>Team not found</h1>
+        <Link href="/league">Back to league</Link>
+      </main>
+    );
+  }
 
   const teamMatches = matches.filter(
     (match) =>
-      match.homeTeam === team.name || match.awayTeam === team.name
+      match.homeTeamId === team.id || match.awayTeamId === team.id
   );
 
   return (
     <main>
-      <Link href="/league">← Back to league</Link>
       <h1>{team.name}</h1>
-      <p>Premier League team profile</p>
+      <p>{team.description}</p>
+      <p>City: {team.city}</p>
 
-      <h2>Season statistics</h2>
+      <h2>League statistics</h2>
       <p>Played: {team.played}</p>
       <p>Won: {team.won}</p>
       <p>Drawn: {team.drawn}</p>
       <p>Lost: {team.lost}</p>
       <p>Points: {team.points}</p>
 
-      <h2>Matches</h2>
-      {teamMatches.map((match) => (
-        <p key={match.id}>
-          <Link href={`/matches/${match.id}`}>
-            {match.homeTeam} vs {match.awayTeam}
-          </Link>
-        </p>
-      ))}
+      <h2>Match history</h2>
+
+      {teamMatches.length === 0 ? (
+        <p>No matches found.</p>
+      ) : (
+        teamMatches.map((match) => {
+          const homeTeam = teams.find(
+            (item) => item.id === match.homeTeamId
+          );
+          const awayTeam = teams.find(
+            (item) => item.id === match.awayTeamId
+          );
+
+          return (
+            <article key={match.id}>
+              <h3>
+                {homeTeam?.name} vs {awayTeam?.name}
+              </h3>
+              <p>
+                {match.status === "completed"
+                  ? `${match.homeScore} - ${match.awayScore}`
+                  : match.date}
+              </p>
+              <Link href={`/matches/${match.id}`}>View match</Link>
+            </article>
+          );
+        })
+      )}
+
+      <Link href="/league">Back to league</Link>
     </main>
   );
 }
