@@ -48,4 +48,4 @@ What users can create, update or delete:
 ## Repository
 
 GitHub URL:
-https://github.com/namkhanh-le/lab-01
+https://github.com/namkhanh-le/matchpoint-project

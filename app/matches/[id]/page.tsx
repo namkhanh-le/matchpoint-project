@@ -1,42 +1,58 @@
-
-import { notFound } from "next/navigation";
 import Link from "next/link";
-import { matches } from "@/lib/data";
+import { matches, teams } from "@/lib/data";
 
-type Props = {
+type MatchPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: MatchPageProps) {
   const { id } = await params;
-  const match = matches.find((match) => match.id === id);
+  const match = matches.find((item) => item.id === id);
+
+  if (!match) {
+    return { title: "Match not found | MatchPoint" };
+  }
+
+  const homeTeam = teams.find((team) => team.id === match.homeTeamId);
+  const awayTeam = teams.find((team) => team.id === match.awayTeamId);
 
   return {
-    title: match
-      ? `${match.homeTeam} vs ${match.awayTeam} | MatchPoint`
-      : "Match not found | MatchPoint",
+    title: `${homeTeam?.name} vs ${awayTeam?.name} | MatchPoint`,
   };
 }
 
-export default async function MatchPage({ params }: Props) {
+export default async function MatchPage({ params }: MatchPageProps) {
   const { id } = await params;
-  const match = matches.find((match) => match.id === id);
+  const match = matches.find((item) => item.id === id);
 
-  if (!match) notFound();
+  if (!match) {
+    return (
+      <main>
+        <h1>Match not found</h1>
+        <Link href="/league">Back to league</Link>
+      </main>
+    );
+  }
+
+  const homeTeam = teams.find((team) => team.id === match.homeTeamId);
+  const awayTeam = teams.find((team) => team.id === match.awayTeamId);
 
   return (
     <main>
-      <Link href="/">← Back to home</Link>
-      <h1>{match.homeTeam} vs {match.awayTeam}</h1>
-
-      <h2>
-        {match.status === "Finished"
-          ? `${match.homeScore} - ${match.awayScore}`
-          : "Upcoming match"}
-      </h2>
+      <h1>
+        {homeTeam?.name} vs {awayTeam?.name}
+      </h1>
 
       <p>Date: {match.date}</p>
       <p>Status: {match.status}</p>
+
+      {match.status === "completed" && (
+        <h2>
+          {match.homeScore} - {match.awayScore}
+        </h2>
+      )}
+
+      <Link href="/league">Back to league</Link>
     </main>
   );
 }

@@ -1,6 +1,5 @@
-
 import Link from "next/link";
-import { matches } from "@/lib/data";
+import { matches, teams } from "@/lib/data";
 
 export default function HomePage() {
   return (
@@ -11,19 +10,30 @@ export default function HomePage() {
       <h2>Recent and upcoming matches</h2>
 
       <div>
-        {matches.map((match) => (
-          <article key={match.id}>
-            <h3>
-              {match.homeTeam} vs {match.awayTeam}
-            </h3>
-            <p>
-              {match.status === "Finished"
-                ? `${match.homeScore} - ${match.awayScore}`
-                : match.date}
-            </p>
-            <Link href={`/matches/${match.id}`}>View match</Link>
-          </article>
-        ))}
+        {matches.map((match) => {
+          const homeTeam = teams.find(
+            (team) => team.id === match.homeTeamId
+          );
+          const awayTeam = teams.find(
+            (team) => team.id === match.awayTeamId
+          );
+
+          return (
+            <article key={match.id}>
+              <h3>
+                {homeTeam?.name} vs {awayTeam?.name}
+              </h3>
+
+              <p>
+                {match.status === "completed"
+                  ? `${match.homeScore} - ${match.awayScore}`
+                  : match.date}
+              </p>
+
+              <Link href={`/matches/${match.id}`}>View match</Link>
+            </article>
+          );
+        })}
       </div>
 
       <Link href="/league">Explore the league</Link>
