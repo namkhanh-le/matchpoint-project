@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: MatchPageProps) {
   const awayTeam = teams.find((team) => team.id === match.awayTeamId);
 
   return {
-    title: `${homeTeam?.name} vs ${awayTeam?.name} | MatchPoint`,
+    title: `${homeTeam?.name} vs ${awayTeam?.name}`,
   };
 }
 
@@ -42,20 +42,45 @@ export default async function MatchPage({ params }: MatchPageProps) {
 
   return (
     <main>
-      <h1>
-        {homeTeam?.name} vs {awayTeam?.name}
-      </h1>
+      <div className="detail-header">
+        <span className="detail-label">Match centre</span>
+        <h1>Match details</h1>
+        <p>{match.date}</p>
+      </div>
 
-      <p>Date: {match.date}</p>
-      <p>Status: {match.status}</p>
+      <section className="panel">
+        <div style={{ textAlign: "center" }}>
+          <span className="status-pill">{match.status}</span>
+        </div>
 
-      {match.status === "completed" && (
-        <h2>
-          {match.homeScore} - {match.awayScore}
-        </h2>
-      )}
+        <div className="score-panel">
+          <div className="score-team">
+            {homeTeam?.name ?? "Unknown team"}
+          </div>
 
-      <Link href="/league">Back to league</Link>
+          <div className="score-number">
+            {match.status === "completed"
+              ? `${match.homeScore} - ${match.awayScore}`
+              : "VS"}
+          </div>
+
+          <div className="score-team">
+            {awayTeam?.name ?? "Unknown team"}
+          </div>
+        </div>
+
+        <p style={{ textAlign: "center", color: "var(--muted)" }}>
+          {match.status === "completed"
+            ? "Final score"
+            : match.status === "ongoing"
+              ? "Match in progress"
+              : "Scheduled fixture"}
+        </p>
+      </section>
+
+      <Link href="/league" className="back-link">
+        ← Back to league
+      </Link>
     </main>
   );
 }
