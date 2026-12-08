@@ -1,9 +1,14 @@
 
-import { matches, teams } from "@/lib/data";
-import { MatchStatus } from "@/lib/data";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  getMatches,
+  getTeams,
+  createMatch,
+} from "@/lib/data-access";
+import type { MatchStatus } from "@/lib/data";
 
 export async function GET() {
+  const matches = await getMatches();
   return NextResponse.json(matches);
 }
 
@@ -31,8 +36,8 @@ export async function POST(request: NextRequest) {
   if (
     !Number.isInteger(homeTeamId) ||
     !Number.isInteger(awayTeamId) ||
-    !date ||
     typeof date !== "string" ||
+    !date ||
     !Number.isInteger(homeScore) ||
     !Number.isInteger(awayScore) ||
     homeScore < 0 ||
@@ -52,6 +57,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const teams = await getTeams();
+
   const homeTeam = teams.find((team) => team.id === homeTeamId);
   const awayTeam = teams.find((team) => team.id === awayTeamId);
 
@@ -62,17 +69,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const newMatch = {
-    id: `match-${Date.now()}`,
+  const newMatch = await createMatch({
     homeTeamId,
     awayTeamId,
     date,
     homeScore,
     awayScore,
     status: status as MatchStatus,
-  };
-
-  matches.push(newMatch);
+  });
 
   return NextResponse.json(newMatch, { status: 201 });
 }

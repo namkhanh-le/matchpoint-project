@@ -8,6 +8,8 @@ import {
   type Match,
 } from "@/lib/data";
 
+// READ OPERATIONS
+
 export async function getTeams(): Promise<Team[]> {
   return teams;
 }
@@ -42,4 +44,37 @@ export async function getMatchesForTeam(
       match.homeTeamId === teamId ||
       match.awayTeamId === teamId
   );
+}
+
+// WRITE OPERATIONS
+
+export async function createTeam(
+  teamData: Omit<Team, "id">
+): Promise<Team> {
+  const newId =
+    teams.length > 0
+      ? Math.max(...teams.map((team) => team.id)) + 1
+      : 1;
+
+  const newTeam: Team = {
+    id: newId,
+    ...teamData,
+  };
+
+  teams.push(newTeam);
+
+  return newTeam;
+}
+
+export async function createMatch(
+  matchData: Omit<Match, "id">
+): Promise<Match> {
+  const newMatch: Match = {
+    id: `match-${Date.now()}`,
+    ...matchData,
+  };
+
+  matches.push(newMatch);
+
+  return newMatch;
 }
