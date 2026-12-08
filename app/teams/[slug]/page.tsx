@@ -1,6 +1,12 @@
+
 import Link from "next/link";
-import { matches, teams } from "@/lib/data";
 import { notFound } from "next/navigation";
+import {
+  getTeamBySlug,
+  getTeams,
+  getMatchesForTeam,
+} from "@/lib/data-access";
+import { teams } from "@/lib/data";
 
 type TeamPageProps = {
   params: Promise<{ slug: string }>;
@@ -14,33 +20,28 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: TeamPageProps) {
   const { slug } = await params;
-  const team = teams.find((item) => item.slug === slug);
+  const team = await getTeamBySlug(slug);
+
   if (!team) {
     notFound();
   }
 
   return {
-    title: team ? `${team.name} | MatchPoint` : "Team not found | MatchPoint",
+    title: `${team.name} | MatchPoint`,
   };
 }
 
 export default async function TeamPage({ params }: TeamPageProps) {
   const { slug } = await params;
-  const team = teams.find((item) => item.slug === slug);
+
+  const team = await getTeamBySlug(slug);
 
   if (!team) {
-    return (
-      <main>
-        <h1>Team not found</h1>
-        <Link href="/league">Back to league</Link>
-      </main>
-    );
+    notFound();
   }
 
-  const teamMatches = matches.filter(
-    (match) =>
-      match.homeTeamId === team.id || match.awayTeamId === team.id
-  );
+  const teamMatches = await getMatchesForTeam(team.id);
+  const teams = await getTeams();
 
   return (
     <main>

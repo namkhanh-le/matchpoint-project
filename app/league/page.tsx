@@ -1,12 +1,14 @@
 
 import Link from "next/link";
-import { teams } from "@/lib/data";
+import { getTeams } from "@/lib/data-access";
 
 export const metadata = {
   title: "Premier League | MatchPoint",
 };
 
-export default function LeaguePage() {
+export default async function LeaguePage() {
+  const teams = await getTeams();
+
   return (
     <main>
       <h1>Premier League</h1>
@@ -26,7 +28,7 @@ export default function LeaguePage() {
           </tr>
         </thead>
         <tbody>
-          {teams
+          {[...teams]
             .sort((a, b) => b.points - a.points)
             .map((team) => (
               <tr key={team.id}>

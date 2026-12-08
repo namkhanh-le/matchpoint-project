@@ -1,7 +1,11 @@
-import Link from "next/link";
-import { matches, teams } from "@/lib/data";
 
-export default function HomePage() {
+import Link from "next/link";
+import { getMatches, getTeams } from "@/lib/data-access";
+
+export default async function HomePage() {
+  const matches = await getMatches();
+  const teams = await getTeams();
+
   return (
     <main>
       <h1>MatchPoint</h1>
