@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { matches, teams } from "@/lib/data";
+import { notFound } from "next/navigation";
 
 type MatchPageProps = {
   params: Promise<{ id: string }>;
@@ -8,6 +9,9 @@ type MatchPageProps = {
 export async function generateMetadata({ params }: MatchPageProps) {
   const { id } = await params;
   const match = matches.find((item) => item.id === id);
+  if (!match) {
+    notFound();
+  }
 
   if (!match) {
     return { title: "Match not found | MatchPoint" };

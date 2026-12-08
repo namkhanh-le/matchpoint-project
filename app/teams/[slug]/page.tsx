@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { matches, teams } from "@/lib/data";
+import { notFound } from "next/navigation";
 
 type TeamPageProps = {
   params: Promise<{ slug: string }>;
@@ -14,6 +15,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: TeamPageProps) {
   const { slug } = await params;
   const team = teams.find((item) => item.slug === slug);
+  if (!team) {
+    notFound();
+  }
 
   return {
     title: team ? `${team.name} | MatchPoint` : "Team not found | MatchPoint",
