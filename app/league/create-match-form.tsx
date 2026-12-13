@@ -87,45 +87,55 @@ export default function CreateMatchForm() {
   }
 
   return (
-    <section>
-      <h2>Create a match</h2>
+    <div className="create-match-section">
+      <div className="section-heading">
+        <span className="detail-label">League management</span>
+        <h2>Create a match</h2>
+        <p>Schedule a new fixture between two participating teams.</p>
+      </div>
 
       {loadingTeams ? (
-        <p>Loading teams...</p>
+        <div className="panel">
+          <p>Loading available teams...</p>
+        </div>
       ) : teams.length < 2 ? (
-        <p>At least two teams are required to create a match.</p>
+        <div className="panel">
+          <p>At least two teams are required to create a match.</p>
+        </div>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="homeTeam">Home team</label>
-            <select
-              id="homeTeam"
-              value={homeTeamId}
-              onChange={(event) => setHomeTeamId(event.target.value)}
-              required
-            >
-              {teams.map((team) => (
-                <option key={team.id} value={team.id}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        <form className="match-form" onSubmit={handleSubmit}>
+          <div className="form-team-grid">
+            <div>
+              <label htmlFor="homeTeam">Home team</label>
+              <select
+                id="homeTeam"
+                value={homeTeamId}
+                onChange={(event) => setHomeTeamId(event.target.value)}
+                required
+              >
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label htmlFor="awayTeam">Away team</label>
-            <select
-              id="awayTeam"
-              value={awayTeamId}
-              onChange={(event) => setAwayTeamId(event.target.value)}
-              required
-            >
-              {teams.map((team) => (
-                <option key={team.id} value={team.id}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
+            <div>
+              <label htmlFor="awayTeam">Away team</label>
+              <select
+                id="awayTeam"
+                value={awayTeamId}
+                onChange={(event) => setAwayTeamId(event.target.value)}
+                required
+              >
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div>
@@ -139,38 +149,40 @@ export default function CreateMatchForm() {
             />
           </div>
 
-          <div>
-            <label htmlFor="homeScore">Home score</label>
-            <input
-              id="homeScore"
-              type="number"
-              min="0"
-              value={homeScore}
-              onChange={(event) => setHomeScore(event.target.value)}
-              required
-            />
+          <div className="form-team-grid">
+            <div>
+              <label htmlFor="homeScore">Home score</label>
+              <input
+                id="homeScore"
+                type="number"
+                min="0"
+                value={homeScore}
+                onChange={(event) => setHomeScore(event.target.value)}
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="awayScore">Away score</label>
+              <input
+                id="awayScore"
+                type="number"
+                min="0"
+                value={awayScore}
+                onChange={(event) => setAwayScore(event.target.value)}
+                required
+              />
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="awayScore">Away score</label>
-            <input
-              id="awayScore"
-              type="number"
-              min="0"
-              value={awayScore}
-              onChange={(event) => setAwayScore(event.target.value)}
-              required
-            />
-          </div>
-
-          <button type="submit" disabled={submitting || loadingTeams}>
-            {submitting ? "Creating..." : "Create match"}
+          <button type="submit" disabled={submitting}>
+            {submitting ? "Creating match..." : "Create match"}
           </button>
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {message && <p className="form-success" role="status">{message}</p>}
         </form>
       )}
-
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-    </section>
+    </div>
   );
 }

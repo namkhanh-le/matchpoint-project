@@ -477,3 +477,50 @@ select:focus {
   }
 }
 
+
+/* Create match form */
+
+.create-match-section {
+  margin-top: 52px;
+  scroll-margin-top: 100px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 4px 0 8px;
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.match-form {
+  max-width: 680px;
+}
+
+.form-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.form-success {
+  margin: 0;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .form-team-grid {
+    grid-template-columns: 1fr;
+  }
+}
