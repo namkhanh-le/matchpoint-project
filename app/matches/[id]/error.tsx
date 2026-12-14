@@ -9,9 +9,17 @@ export default function MatchError({
 }) {
   return (
     <main>
-      <h1>Something went wrong</h1>
-      <p>We couldnt load this match.</p>
-      <button onClick={() => reset()}>Try again</button>
+      <div className="panel">
+        <span className="detail-label">Error</span>
+        <h1>Something went wrong</h1>
+        <p>
+          We couldn't load this match. Please try again.
+        </p>
+
+        <button onClick={() => reset()}>
+          Try again
+        </button>
+      </div>
     </main>
   );
 }
