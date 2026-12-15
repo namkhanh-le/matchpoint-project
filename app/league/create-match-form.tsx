@@ -2,9 +2,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Team } from "@/lib/data";
 
 export default function CreateMatchForm() {
+  const router = useRouter();
+
   const [teams, setTeams] = useState<Team[]>([]);
   const [homeTeamId, setHomeTeamId] = useState("");
   const [awayTeamId, setAwayTeamId] = useState("");
@@ -75,6 +78,7 @@ export default function CreateMatchForm() {
       }
 
       setMessage(`Match created successfully: ${data.id}`);
+      router.refresh();
     } catch (err) {
       setError(
         err instanceof Error

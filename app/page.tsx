@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { getMatches, getTeams } from "@/lib/data-access";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const matches = await getMatches();
   const teams = await getTeams();

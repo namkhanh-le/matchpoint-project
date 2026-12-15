@@ -1,0 +1,48 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MatchStatus {
+  scheduled
+  ongoing
+  completed
+}
+
+model Team {
+  id          Int     @id @default(autoincrement())
+  name        String
+  slug        String  @unique
+  description String
+  logo        String
+  city        String
+  played      Int     @default(0)
+  won         Int     @default(0)
+  drawn       Int     @default(0)
+  lost        Int     @default(0)
+  points      Int     @default(0)
+
+  homeMatches Match[] @relation("HomeTeam")
+  awayMatches Match[] @relation("AwayTeam")
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  date        DateTime
+  homeTeamId  Int
+  awayTeamId  Int
+  homeScore   Int
+  awayScore   Int
+  status      MatchStatus
+
+  homeTeam Team @relation("HomeTeam", fields: [homeTeamId], references: [id], onDelete: Restrict)
+  awayTeam Team @relation("AwayTeam", fields: [awayTeamId], references: [id], onDelete: Restrict)
+
+  @@index([homeTeamId])
+  @@index([awayTeamId])
+}

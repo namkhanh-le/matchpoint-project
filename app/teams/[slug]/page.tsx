@@ -6,17 +6,12 @@ import {
   getTeams,
   getMatchesForTeam,
 } from "@/lib/data-access";
-import { teams } from "@/lib/data";
 
 type TeamPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return teams.map((team) => ({
-    slug: team.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: TeamPageProps) {
   const { slug } = await params;

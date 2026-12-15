@@ -1,0 +1,17 @@
+
+services:
+  db:
+    image: postgres:17
+    container_name: matchpoint-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: matchpoint
+      POSTGRES_PASSWORD: matchpoint
+      POSTGRES_DB: matchpoint
+    ports:
+      - "5432:5432"
+    volumes:
+      - matchpoint_data:/var/lib/postgresql/data
+
+volumes:
+  matchpoint_data:
