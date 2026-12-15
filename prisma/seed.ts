@@ -110,6 +110,14 @@ async function main() {
       create: match,
     });
   }
+
+    await prisma.$executeRaw`
+    SELECT setval(
+      pg_get_serial_sequence('"Team"', 'id'),
+      COALESCE((SELECT MAX(id) FROM "Team"), 1),
+      true
+    )
+  `;
 }
 
 main()

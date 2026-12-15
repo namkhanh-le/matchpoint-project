@@ -34,3 +34,66 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+## Database setup
+
+This project uses PostgreSQL with Prisma.
+
+### Requirements
+
+- Node.js
+- Docker and Docker Compose
+
+### Fresh installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/namkhanh-le/matchpoint-project.git
+   cd matchpoint-project
+   ```
+
+2. Start the PostgreSQL database:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Create the environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Install dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+5. Apply database migrations:
+
+   ```bash
+   npx prisma migrate deploy
+   ```
+
+6. Seed the database:
+
+   ```bash
+   npm run db:seed
+   ```
+
+7. Build the application:
+
+   ```bash
+   npm run build
+   ```
+
+8. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+The application is available at http://localhost:3000.

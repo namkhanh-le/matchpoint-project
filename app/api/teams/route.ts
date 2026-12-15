@@ -1,9 +1,8 @@
 
+import { Prisma } from "@/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  getTeams,
-  createTeam,
-} from "@/lib/data-access";
+import { getTeams, createTeam } from "@/lib/data-access";
+import { validateTeamInput } from "@/lib/api-validation";
 
 export async function GET() {
   const teams = await getTeams();
@@ -11,7 +10,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  let body;
+  let body: unknown;
 
   try {
     body = await request.json();
@@ -22,47 +21,37 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { name, slug, description, logo, city } = body;
+  const result = validateTeamInput(body);
 
-  if (
-    typeof name !== "string" ||
-    typeof slug !== "string" ||
-    typeof description !== "string" ||
-    typeof city !== "string" ||
-    !name.trim() ||
-    !slug.trim() ||
-    !description.trim() ||
-    !city.trim()
-  ) {
+  if (!result.valid) {
     return NextResponse.json(
-      { error: "Missing or invalid required fields" },
-      { status: 400 }
+      { errors: result.errors },
+      { status: 422 }
     );
   }
 
-  const teams = await getTeams();
+  try {
+    const newTeam = await createTeam({
+      ...result.data,
+      played: 0,
+      won: 0,
+      drawn: 0,
+      lost: 0,
+      points: 0,
+    });
 
-  const slugExists = teams.some((team) => team.slug === slug);
+    return NextResponse.json(newTeam, { status: 201 });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "A team with this slug already exists" },
+        { status: 409 }
+      );
+    }
 
-  if (slugExists) {
-    return NextResponse.json(
-      { error: "A team with this slug already exists" },
-      { status: 409 }
-    );
+    throw error;
   }
-
-  const newTeam = await createTeam({
-    name,
-    slug,
-    description,
-    logo: typeof logo === "string" ? logo : "",
-    city,
-    played: 0,
-    won: 0,
-    drawn: 0,
-    lost: 0,
-    points: 0,
-  });
-
-  return NextResponse.json(newTeam, { status: 201 });
 }

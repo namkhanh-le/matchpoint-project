@@ -1,11 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import {
-  getMatches,
-  getTeams,
-  createMatch,
-} from "@/lib/data-access";
-import type { MatchStatus } from "@/lib/data";
+import { getTeams, getMatches, createMatch } from "@/lib/data-access";
+import { validateMatchInput } from "@/lib/api-validation";
 
 export async function GET() {
   const matches = await getMatches();
@@ -13,7 +9,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  let body;
+  let body: unknown;
 
   try {
     body = await request.json();
@@ -24,43 +20,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const {
-    homeTeamId,
-    awayTeamId,
-    date,
-    homeScore,
-    awayScore,
-    status,
-  } = body;
+  const result = validateMatchInput(body);
 
-  if (
-    !Number.isInteger(homeTeamId) ||
-    !Number.isInteger(awayTeamId) ||
-    typeof date !== "string" ||
-    !date ||
-    !Number.isInteger(homeScore) ||
-    !Number.isInteger(awayScore) ||
-    homeScore < 0 ||
-    awayScore < 0 ||
-    !["scheduled", "ongoing", "completed"].includes(status)
-  ) {
+  if (!result.valid) {
     return NextResponse.json(
-      { error: "Invalid match data" },
-      { status: 400 }
-    );
-  }
-
-  if (homeTeamId === awayTeamId) {
-    return NextResponse.json(
-      { error: "A team cannot play against itself" },
-      { status: 400 }
+      { errors: result.errors },
+      { status: 422 }
     );
   }
 
   const teams = await getTeams();
 
-  const homeTeam = teams.find((team) => team.id === homeTeamId);
-  const awayTeam = teams.find((team) => team.id === awayTeamId);
+  const homeTeam = teams.find(
+    (team) => team.id === result.data.homeTeamId
+  );
+
+  const awayTeam = teams.find(
+    (team) => team.id === result.data.awayTeamId
+  );
 
   if (!homeTeam || !awayTeam) {
     return NextResponse.json(
@@ -69,14 +46,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const newMatch = await createMatch({
-    homeTeamId,
-    awayTeamId,
-    date,
-    homeScore,
-    awayScore,
-    status: status as MatchStatus,
-  });
+  const newMatch = await createMatch(result.data);
 
   return NextResponse.json(newMatch, { status: 201 });
 }
