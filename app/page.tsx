@@ -41,8 +41,6 @@ export default async function HomePage() {
           );
         })}
       </div>
-
-      <Link href="/league">Explore the league</Link>
     </main>
   );
 }

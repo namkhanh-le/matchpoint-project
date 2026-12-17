@@ -4,7 +4,6 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { Team, Match } from "@/lib/data";
 
-// Convert database records into the existing frontend types.
 function formatMatch(match: {
   id: string;
   date: Date;
@@ -30,8 +29,6 @@ function isPrismaError(
     error.code === code
   );
 }
-
-// READ OPERATIONS
 
 export async function getTeams(): Promise<Team[]> {
   return prisma.team.findMany({
@@ -82,8 +79,6 @@ export async function getMatchesForTeam(
 
   return matches.map(formatMatch);
 }
-
-// WRITE OPERATIONS
 
 export async function createTeam(
   teamData: Omit<Team, "id">

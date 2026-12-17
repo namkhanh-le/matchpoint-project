@@ -19,10 +19,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <header>
-          <nav aria-label="Main navigation">
-            <NavLink href="/">MatchPoint</NavLink>
-            <NavLink href="/league">League</NavLink>
+        <header className="site-header">
+          <nav className="nav-container" aria-label="Main navigation">
+            <div className="brand">
+              <NavLink href="/">MatchPoint</NavLink>
+            </div>
+
+            <div className="nav-links">
+              <NavLink href="/">Home</NavLink>
+              <NavLink href="/league">League</NavLink>
+              <NavLink href="/teams">Teams</NavLink>
+            </div>
           </nav>
         </header>
         {children}
